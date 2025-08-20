@@ -1,0 +1,570 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2575.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">import { useState } from 'react';</p>
+<p class="p1">import { Plus, RefreshCw, BookmarkPlus, ExternalLink, Users, TrendingUp, Calendar, Bell, X, ChevronLeft, ChevronRight, Loader, AlertCircle } from 'lucide-react';</p>
+<p class="p2"><br></p>
+<p class="p1">const CryptoNewsDashboard = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [sidebarCollapsed, setSidebarCollapsed] = useState(false);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [activeView, setActiveView] = useState('feed');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [watchlist, setWatchlist] = useState([]);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [followUpQueue, setFollowUpQueue] = useState([]);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [newProjectUrl, setNewProjectUrl] = useState('');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [lastRefresh, setLastRefresh] = useState(new Date());</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [isLoading, setIsLoading] = useState(false);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [error, setError] = useState(null);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [dataSource, setDataSource] = useState('sample');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// Your backend URL</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const BACKEND_URL = 'https://crypto-crawler.replit.app';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// Sample data</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const sampleData = [</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{</p>
+<p class="p1"><span class="Apple-converted-space">      </span>id: 1,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>company: "Uniswap",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>type: "product",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>title: "Uniswap V4 Hooks System Goes Live on Testnet",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>summary: "Uniswap's revolutionary hooks system launches on testnet, enabling custom pool logic and advanced DeFi strategies. This upgrade could reshape automated market maker functionality.",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>source: "@Uniswap",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sourceUrl: "https://twitter.com/uniswap",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),</p>
+<p class="p1"><span class="Apple-converted-space">      </span>conversationStarter: "This hooks system could be a game-changer for institutional DeFi strategies. How are you thinking about AMM evolution in your portfolio?",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>category: "DeFi",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>isInFollowUp: false</p>
+<p class="p1"><span class="Apple-converted-space">    </span>},</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{</p>
+<p class="p1"><span class="Apple-converted-space">      </span>id: 2,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>company: "Paradigm",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>type: "investment",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>title: "Paradigm Leads $50M Series A in Modular Blockchain Startup",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>summary: "Paradigm announces leadership of $50M Series A round in Layer 2 scaling solution focused on modular architecture. Co-investors include Electric Capital and Coinbase Ventures.",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>source: "@paradigm_xyz",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sourceUrl: "https://twitter.com/paradigm_xyz",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000),</p>
+<p class="p1"><span class="Apple-converted-space">      </span>conversationStarter: "Paradigm's bet on modular architecture aligns with the scaling narrative. Are you seeing similar opportunities in infrastructure plays?",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>category: "Investment",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>isInFollowUp: false</p>
+<p class="p1"><span class="Apple-converted-space">    </span>},</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{</p>
+<p class="p1"><span class="Apple-converted-space">      </span>id: 3,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>company: "Chainlink",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>type: "partnership",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>title: "Chainlink CCIP Integration with Major Banking Consortium",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>summary: "Cross-Chain Interoperability Protocol now supports traditional banking infrastructure through new enterprise partnership. Five major banks join pilot program.",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>source: "@chainlink",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sourceUrl: "https://twitter.com/chainlink",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000),</p>
+<p class="p1"><span class="Apple-converted-space">      </span>conversationStarter: "This TradFi bridge could accelerate institutional adoption. How do you view oracle networks in the current market cycle?",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>category: "Partnership",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>isInFollowUp: false</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>];</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [newsItems, setNewsItems] = useState(sampleData);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const formatTimeAgo = (timestamp) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const now = new Date();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const diffInMs = now - timestamp;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const diffInMinutes = Math.floor(diffInMs / (1000 * 60));</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (diffInHours &gt; 0) return `${diffInHours}h ago`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>return `${diffInMinutes}m ago`;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// Fetch real Twitter data from backend (with detailed debugging)</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const fetchRealTwitterData = async () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setIsLoading(true);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setError(null);</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>console.log('🚀 Fetching real Twitter data from backend...');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>console.log('Backend URL:', BACKEND_URL);</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Test just coinbase first since we know it works in browser</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const testUrl = `${BACKEND_URL}/api/twitter/coinbase`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>console.log('Testing URL:', testUrl);</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const response = await fetch(testUrl);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>console.log('Response status:', response.status);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>console.log('Response ok:', response.ok);</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!response.ok) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const errorText = await response.text();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>console.error('Response error:', errorText);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>throw new Error(`HTTP ${response.status}: ${errorText}`);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const data = await response.json();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>console.log('Full response data:', data);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>console.log('Tweets array:', data.tweets);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>console.log('Number of tweets:', data.tweets ? data.tweets.length : 'No tweets property');</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (data.tweets &amp;&amp; Array.isArray(data.tweets) &amp;&amp; data.tweets.length &gt; 0) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>console.log('✅ Processing tweets...');</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Just process coinbase tweets for now</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const tweets = data.tweets.slice(0, 3).map((tweet, index) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>console.log(`Processing tweet ${index}:`, tweet);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>return {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>id: `real_coinbase_${tweet.id || Date.now() + index}`,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>company: 'coinbase',</p>
+<p class="p1"><span class="Apple-converted-space">            </span>type: 'social',</p>
+<p class="p1"><span class="Apple-converted-space">            </span>title: `Live Tweet from @coinbase`,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>summary: tweet.text || 'Tweet content unavailable',</p>
+<p class="p1"><span class="Apple-converted-space">            </span>source: '@coinbase',</p>
+<p class="p1"><span class="Apple-converted-space">            </span>sourceUrl: tweet.url || 'https://twitter.com/coinbase',</p>
+<p class="p1"><span class="Apple-converted-space">            </span>timestamp: new Date(tweet.createdAt || Date.now()),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>conversationStarter: generateConversationStarter(tweet.text || '', 'coinbase'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>category: 'Social Media',</p>
+<p class="p1"><span class="Apple-converted-space">            </span>isInFollowUp: false,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>isLive: true,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>metrics: {</p>
+<p class="p1"><span class="Apple-converted-space">              </span>likes: tweet.likeCount || 0,</p>
+<p class="p1"><span class="Apple-converted-space">              </span>retweets: tweet.retweetCount || 0,</p>
+<p class="p1"><span class="Apple-converted-space">              </span>replies: tweet.replyCount || 0</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>};</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>console.log('✅ Processed tweets:', tweets);</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Add success message</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const successTweet = {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>id: 'success_real',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>company: 'System',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>type: 'social',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>title: '🎉 Real Twitter Data Connected!',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>summary: `Successfully fetched ${tweets.length} live tweets from @coinbase. Backend connection working!`,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>source: 'Backend API',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>sourceUrl: BACKEND_URL,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>timestamp: new Date(),</p>
+<p class="p1"><span class="Apple-converted-space">          </span>conversationStarter: 'Live Twitter data is now flowing from your backend!',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>category: 'Success',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>isInFollowUp: false,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>isLive: true</p>
+<p class="p1"><span class="Apple-converted-space">        </span>};</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>setNewsItems([successTweet, ...tweets]);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>setDataSource('live');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>setError(null);</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>console.log(`✅ Dashboard updated with ${tweets.length} tweets`);</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>console.error('❌ No valid tweets found in response');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>console.log('Response structure:', JSON.stringify(data, null, 2));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>throw new Error(`No tweets in response. Got: ${JSON.stringify(data)}`);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>} catch (error) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>console.error('❌ Detailed error:', error);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setError(`Backend test failed: ${error.message}`);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setDataSource('sample');</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Show detailed error in dashboard</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const errorTweet = {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>id: 'error_debug',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>company: 'Debug',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>type: 'social',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>title: '🔍 Backend Debug Info',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>summary: `Error: ${error.message}. Check browser console (F12) for detailed logs. Backend URL: ${BACKEND_URL}/api/twitter/coinbase`,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>source: 'Debug',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>sourceUrl: `${BACKEND_URL}/api/twitter/coinbase`,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>timestamp: new Date(),</p>
+<p class="p1"><span class="Apple-converted-space">        </span>conversationStarter: 'Check the browser console for detailed error information.',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>category: 'Debug',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>isInFollowUp: false,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>isLive: false</p>
+<p class="p1"><span class="Apple-converted-space">      </span>};</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>setNewsItems([errorTweet, ...sampleData]);</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>} finally {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setIsLoading(false);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setLastRefresh(new Date());</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// Generate conversation starters</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const generateConversationStarter = (tweetText, username) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const text = tweetText.toLowerCase();</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (username === 'coinbase') {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return 'Coinbase announcements can influence institutional crypto adoption. What trends are you seeing in enterprise custody requirements?';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (username === 'a16zcrypto') {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return 'a16z continues leading crypto venture investment. What sectors do you think will attract the most institutional capital this cycle?';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (text.includes('funding') || text.includes('investment')) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return 'This funding announcement could signal growing institutional confidence. How are you evaluating current venture multiples?';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>return 'This development could have broader market implications. What\'s your perspective on how social sentiment influences institutional decision-making?';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// Simulate live data</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const simulateLiveData = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setIsLoading(true);</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>setTimeout(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const liveData = [</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{</p>
+<p class="p1"><span class="Apple-converted-space">          </span>id: 'sim_1',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>company: 'coinbase',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>type: 'social',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>title: 'Live Tweet from @coinbase',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>summary: 'Just announced: Coinbase expanding institutional custody services to include 15 new digital assets, including emerging DeFi tokens.',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>source: '@coinbase',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>sourceUrl: 'https://twitter.com/coinbase',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>timestamp: new Date(Date.now() - 15 * 60 * 1000),</p>
+<p class="p1"><span class="Apple-converted-space">          </span>conversationStarter: 'Coinbase custody expansion could signal growing institutional demand. How are you seeing custody requirements evolve?',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>category: 'Social Media',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>isInFollowUp: false,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>isLive: true,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>metrics: { likes: 1247, retweets: 189, replies: 94 }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>];</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>setNewsItems(liveData);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setDataSource('simulated');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setError(null);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setIsLoading(false);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setLastRefresh(new Date());</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}, 1000);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const handleAddToFollowUp = (newsItem) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!newsItem.isInFollowUp) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setFollowUpQueue(prev =&gt; [...prev, { ...newsItem, isInFollowUp: true }]);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setNewsItems(prev =&gt; prev.map(item =&gt;<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>item.id === newsItem.id ? { ...item, isInFollowUp: true } : item</p>
+<p class="p1"><span class="Apple-converted-space">      </span>));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const handleRemoveFromFollowUp = (newsItemId) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setFollowUpQueue(prev =&gt; prev.filter(item =&gt; item.id !== newsItemId));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setNewsItems(prev =&gt; prev.map(item =&gt;<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>item.id === newsItemId ? { ...item, isInFollowUp: false } : item</p>
+<p class="p1"><span class="Apple-converted-space">    </span>));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const handleAddProject = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (newProjectUrl.trim()) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const newProject = {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>id: Date.now(),</p>
+<p class="p1"><span class="Apple-converted-space">        </span>url: newProjectUrl,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>name: newProjectUrl.split('/').pop() || 'Project',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>addedAt: new Date()</p>
+<p class="p1"><span class="Apple-converted-space">      </span>};</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setWatchlist(prev =&gt; [...prev, newProject]);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setNewProjectUrl('');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const handleRefresh = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setLastRefresh(new Date());</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const getCategoryIcon = (type) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>switch (type) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>case 'investment': return &lt;TrendingUp className="w-4 h-4" /&gt;;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>case 'partnership': return &lt;Users className="w-4 h-4" /&gt;;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>case 'product': return &lt;Bell className="w-4 h-4" /&gt;;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>case 'social': return &lt;Calendar className="w-4 h-4" /&gt;;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>default: return &lt;Calendar className="w-4 h-4" /&gt;;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const getCategoryColor = (type) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>switch (type) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>case 'investment': return 'bg-green-100 text-green-800';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>case 'partnership': return 'bg-blue-100 text-blue-800';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>case 'product': return 'bg-purple-100 text-purple-800';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>case 'social': return 'bg-orange-100 text-orange-800';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>default: return 'bg-gray-100 text-gray-800';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>return (</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div className="flex h-screen bg-gray-50"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{/* Sidebar */}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className={`transition-all duration-300 bg-white border-r border-gray-200 ${sidebarCollapsed ? 'w-16' : 'w-80'}`}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="p-4 border-b border-gray-200"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="flex items-center justify-between"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{!sidebarCollapsed &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;h1 className="text-xl font-bold text-gray-900"&gt;Crypto News&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">              </span>onClick={() =&gt; setSidebarCollapsed(!sidebarCollapsed)}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>className="p-2 hover:bg-gray-100 rounded-lg transition-colors"</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>{sidebarCollapsed ? &lt;ChevronRight className="w-5 h-5" /&gt; : &lt;ChevronLeft className="w-5 h-5" /&gt;}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>{!sidebarCollapsed &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="p-4 space-y-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{/* Project Import */}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;h3 className="text-sm font-medium text-gray-700 mb-3"&gt;Add Project&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="flex gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;input</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>type="text"</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>placeholder="Enter URL or company name"</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>value={newProjectUrl}</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>onChange={(e) =&gt; setNewProjectUrl(e.target.value)}</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>onKeyPress={(e) =&gt; e.key === 'Enter' &amp;&amp; handleAddProject()}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>onClick={handleAddProject}</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>className="p-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;Plus className="w-4 h-4" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>{/* Live Data Controls */}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;h3 className="text-sm font-medium text-gray-700 mb-3"&gt;Live Twitter Data&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="space-y-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>onClick={fetchRealTwitterData}</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>disabled={isLoading}</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>className="w-full flex items-center gap-3 px-3 py-2 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>{isLoading ? 'Fetching Real Data...' : 'Get Real Tweets'}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/button&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>onClick={simulateLiveData}</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>disabled={isLoading}</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>className="w-full flex items-center gap-3 px-3 py-2 text-sm bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>Simulate Live Data</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">              </span></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="mt-3 p-2 bg-green-50 rounded text-xs text-green-700"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;strong&gt;✅ Backend Connected:&lt;/strong&gt;&lt;br /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>crypto-crawler.replit.app</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>{/* Navigation */}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="space-y-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">                </span>onClick={handleRefresh}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>className="w-full flex items-center gap-3 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;RefreshCw className="w-4 h-4" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>Refresh Feed</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/button&gt;</p>
+<p class="p2"><span class="Apple-converted-space">              </span></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">                </span>onClick={() =&gt; setActiveView('followUp')}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>className={`w-full flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-colors ${</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>activeView === 'followUp'<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>? 'bg-blue-100 text-blue-700'<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>: 'text-gray-700 hover:bg-gray-100'</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}`}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;BookmarkPlus className="w-4 h-4" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>Follow-up Queue ({followUpQueue.length})</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/button&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">                </span>onClick={() =&gt; setActiveView('feed')}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>className={`w-full flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-colors ${</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>activeView === 'feed'<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>? 'bg-blue-100 text-blue-700'<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>: 'text-gray-700 hover:bg-gray-100'</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}`}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;Calendar className="w-4 h-4" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>News Feed</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>{/* Status */}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;h3 className="text-sm font-medium text-gray-700 mb-3"&gt;Status&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="space-y-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="flex items-center gap-2 text-xs"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div className={`w-2 h-2 rounded-full ${</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>dataSource === 'live' ? 'bg-green-400' :<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>dataSource === 'simulated' ? 'bg-purple-400' : 'bg-blue-400'</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>}`}&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;span className="text-gray-600"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{dataSource === 'live' ? 'Real Twitter Data' :<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                     </span>dataSource === 'simulated' ? 'Simulated Live Data' : 'Sample Data'}</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">              </span></p>
+<p class="p1"><span class="Apple-converted-space">              </span>{error &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="mt-3 p-2 bg-red-50 rounded text-xs text-red-700"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;strong&gt;Error:&lt;/strong&gt; {error}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>{/* Main Content */}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="flex-1 flex flex-col"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{/* Header */}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="bg-white border-b border-gray-200 p-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="flex items-center justify-between"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;h2 className="text-2xl font-bold text-gray-900"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>{activeView === 'feed' ? 'Crypto News Feed' : 'Follow-up Queue'}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p className="text-gray-600 mt-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>{activeView === 'feed'<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                  </span>? `${</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>dataSource === 'live' ? 'Real Twitter feed' :</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>dataSource === 'simulated' ? 'Simulated live data' :</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>'Sample data'</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>} • Last updated ${formatTimeAgo(lastRefresh)}`<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                  </span>: `${followUpQueue.length} items saved for follow-up`</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="flex items-center gap-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>{error &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="flex items-center gap-2 text-red-600"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;AlertCircle className="w-4 h-4" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;span className="text-sm"&gt;Error&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>{isLoading &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="flex items-center gap-2 text-blue-600"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;Loader className="w-4 h-4 animate-spin" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;span className="text-sm"&gt;Loading...&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>{dataSource === 'live' &amp;&amp; !error &amp;&amp; !isLoading &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="flex items-center gap-2 text-green-600"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;span className="text-sm"&gt;Live&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;span className="text-sm text-gray-500"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>{activeView === 'feed' ? newsItems.length : followUpQueue.length} items</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>{/* Content Area */}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="flex-1 overflow-y-auto p-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="max-w-4xl mx-auto space-y-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{(activeView === 'feed' ? newsItems : followUpQueue).map(item =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div key={item.id} className="bg-white rounded-lg border border-gray-200 p-6 hover:shadow-md transition-shadow"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="flex items-start gap-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div className="flex-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{/* Header */}</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div className="flex items-center gap-3 mb-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;div className={`flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium ${getCategoryColor(item.type)}`}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>{getCategoryIcon(item.type)}</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>{item.type.charAt(0).toUpperCase() + item.type.slice(1)}</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;span className="text-sm font-medium text-gray-900"&gt;{item.company}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;span className="text-xs text-gray-500"&gt;{formatTimeAgo(item.timestamp)}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>{item.isLive &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full"&gt;LIVE&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{/* Content */}</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h3 className="text-lg font-semibold text-gray-900 mb-2"&gt;{item.title}&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p className="text-gray-700 mb-4 leading-relaxed"&gt;{item.summary}&lt;/p&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{/* Metrics */}</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{item.metrics &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;div className="flex items-center gap-4 mb-4 text-xs text-gray-500"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;span&gt;❤️ {item.metrics.likes}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;span&gt;🔄 {item.metrics.retweets}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;span&gt;💬 {item.metrics.replies}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>)}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{/* Conversation Starter */}</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;div className="flex items-start gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div className="w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;p className="text-sm font-medium text-blue-900 mb-1"&gt;Conversation Starter&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;p className="text-sm text-blue-800 italic"&gt;{item.conversationStarter}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{/* Actions */}</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div className="flex items-center gap-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;a<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                        </span>href={item.sourceUrl}</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>target="_blank"</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>rel="noopener noreferrer"</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>className="flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900 transition-colors"</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;ExternalLink className="w-4 h-4" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>{item.source}</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;/a&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                      </span></p>
+<p class="p1"><span class="Apple-converted-space">                      </span>{activeView === 'feed' &amp;&amp; !item.isInFollowUp &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>onClick={() =&gt; handleAddToFollowUp(item)}</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>className="flex items-center gap-1 px-3 py-1 text-sm bg-green-100 text-green-700 rounded-full hover:bg-green-200 transition-colors"</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;Plus className="w-3 h-3" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>Add to Follow-up</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>)}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                      </span>{activeView === 'followUp' &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>onClick={() =&gt; handleRemoveFromFollowUp(item.id)}</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>className="flex items-center gap-1 px-3 py-1 text-sm bg-red-100 text-red-700 rounded-full hover:bg-red-200 transition-colors"</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;X className="w-3 h-3" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>Remove</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>);</p>
+<p class="p1">};</p>
+<p class="p2"><br></p>
+<p class="p1">export default CryptoNewsDashboard;</p>
+</body>
+</html>
